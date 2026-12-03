@@ -95,7 +95,7 @@ case "${1:-}" in
     build qemu-fakehw
     # 契約テストキットは IDF の Python に入れる（コンテナを使い捨てにするので毎回）
     in_idf --network "$net" -e "IOTSPEC_MQTT_PASSWORD=$PASSWORD" -e "IOTSPEC_MQTT_URL=mqtt://localhost:1883" -- \
-      "python -m pip install -q 'iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.1' >/dev/null 2>&1 &&
+      "python -m pip install -q 'iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.4' >/dev/null 2>&1 &&
        cd /project/build/qemu && iotspec-contract --role mcu-cpp-01 --junit contract-qemu.xml \
          --target-cmd '$(qemu_cmd qemu-fakehw /project/build/qemu/contract-serial.log)'"
     ;;
