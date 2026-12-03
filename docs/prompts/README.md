@@ -14,7 +14,8 @@
 | P5 | [P5-prompt.md](P5-prompt.md) | 品質ゲート：カバレッジ・clang-tidy・cppcheck・lizard・Doxygen・ThreadSanitizer・最適化ビルド | #5 | 振る舞いは変えずに検査を CI に入れた。domain・app の行カバレッジ 80% 以上（docs/quality.md） |
 | P6 | [P6-prompt.md](P6-prompt.md) | ESP-IDF のターゲット版（ESP32-S3、ESP-IDF v5.5.6）：hal・infra の実装、4つのタスク、タスクウォッチドッグ | #6 | CTest 219件。ビルドの警告0件。DIRAM 88.8%（#114）。esp-mqtt の送り直しの挙動を確かめた |
 | P7 | [P7-prompt.md](P7-prompt.md) | RAM の見直しと、エミュレーター（QEMU・Wokwi）での実行 | #7 | DIRAM 88.8% → 67.7%（電文を値で持つ。ADR 0004）。QEMU でファームウェアの契約テスト 9/9 と30分の試験。Wokwi の4本（Wi-Fi の後のヒープ 144,432 バイト、タスクウォッチドッグ） |
-| P8 | [P8-prompt.md](P8-prompt.md) | 拡張性の実証（SHT31 の追加）と書類の仕上げ | #8・#9・P8b の PR | 構成表を「1行が1台」の表にした（#8。#145・ADR 0006）。SHT31 は既存のファイルへの「追加1行×7」で足した（#9）。CTest 236件。詳細設計書・テスト仕様書・ADR・この一覧 |
+| P8 | [P8-prompt.md](P8-prompt.md) | 拡張性の実証（SHT31 の追加）と書類の仕上げ | #8・#9・#10 | 構成表を「1行が1台」の表にした（#8。#145・ADR 0006）。SHT31 は既存のファイルへの「追加1行×7」で足した（#9）。CTest 236件。詳細設計書・テスト仕様書・ADR・この一覧 |
+| P9 | [P9-prompt.md](P9-prompt.md) | 共通仕様を v0.2.4 に上げ、作品02がそのまま合うことを確かめる | P9 の PR | 製品のコードは変えていない。CTest 238件（BOOT の値と Schema のテストを追加）。#12 を決定にした |
 
 P8 は、PR を3つに分けました。
 

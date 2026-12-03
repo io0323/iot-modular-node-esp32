@@ -12,12 +12,12 @@
   - 作品03からの指令（リース付き）
   - 安全インターロック（どの経路より優先）
 
-  出力を決めるのは `ControlArbiter` の1か所だけです。計測値・イベント・状態は、共通仕様（iot-common-spec v0.2.1）の電文で MQTT に送ります
+  出力を決めるのは `ControlArbiter` の1か所だけです。計測値・イベント・状態は、共通仕様（iot-common-spec v0.2.4）の電文で MQTT に送ります
 - **主題：機器の追加は「新しいクラス＋構成表1行」**：センサーとアクチュエーターは `ISensor`・`IActuator` だけで扱い、app は具体的な機器を知りません
   - SHT31（温湿度）を実際に足した PR では、既存のファイルの変更が「追加1行×7」でした。内訳は、構成表の行と include、ビルド定義です
   - ただしそうなったのは P8 で構成表を「1行が1台」の表に直した後で、P3〜P7 の構成表では満たしていませんでした（[拡張性の実証](#拡張性の実証p8asht31-の追加)）
 - **検証の範囲**：実機を使わずに確かめています
-  - 単体テストとホスト結合テスト（236件）
+  - 単体テストとホスト結合テスト（238件）
   - 共通仕様の契約テスト（ホスト版と QEMU のファームウェア）
   - ブローカーの停止・再開の試験
   - 品質の検査（カバレッジ・clang-tidy・cppcheck・lizard・Doxygen・ThreadSanitizer）
@@ -45,11 +45,11 @@ flowchart LR
   broker <--> upper["作品03"]
 ```
 
-### 数値（P8 の完了時）
+### 数値（P8 の完了時。テストの件数は P9）
 
 | 項目 | 値 |
 |---|---|
-| テスト | CTest 236件（host-debug・host-release・host-tsan とも合格）、契約テスト 9/9（ホスト版の既定・fakehw・TSan、QEMU のファームウェア） |
+| テスト | CTest 238件（host-debug・host-release・host-tsan とも合格）、契約テスト 9/9（ホスト版の既定・fakehw・TSan、QEMU のファームウェア） |
 | カバレッジ（行） | domain 92.5%・app 96.1%（合格条件 80% 以上）、infra 96.2%・drivers 90.2% |
 | 静的な検査 | clang-tidy 0・cppcheck 0・Doxygen の警告 0・循環的複雑度の最大 10 |
 | ターゲット版の RAM | 静的な DIRAM 231,479／341,760 バイト（67.7%。P6 は 88.8%） |
@@ -67,25 +67,26 @@ flowchart LR
 | [ADR](docs/adr/README.md) | 設計の決定の記録（0001〜0006） |
 | [品質ゲート](docs/quality.md) | 検査の一覧・抑止・エミュレーター・RAM・いまの数値 |
 | [未決の論点](docs/open-questions.md) | 判断した論点と決定（P8 の完了時に「未決」「仮実装」は0件） |
-| [Claude Code のプロンプト](docs/prompts/README.md) | フェーズ P1〜P8 の一覧とプロンプト |
+| [Claude Code のプロンプト](docs/prompts/README.md) | フェーズ P1〜P9 の一覧とプロンプト |
 
 ## 対応する共通仕様
 
-[iot-common-spec](https://github.com/io0323/iot-common-spec) **v0.2.1**（`external/iot-common-spec` に submodule で固定）。
-P1 の時点で v0.2.2 のタグはまだないため v0.2.1 に固定しています（[docs/open-questions.md](docs/open-questions.md) #12）。
-作品02は v0.2.1 で完成としています（#12。申し送り）。v0.2.2 のタグができたら、次の手順で上げます。
+[iot-common-spec](https://github.com/io0323/iot-common-spec) **v0.2.4**（`external/iot-common-spec` に submodule で固定）。
+P1〜P8（v0.1.0）は1つ前の固定版で作り、P9 で v0.2.4 に上げました（[docs/open-questions.md](docs/open-questions.md) #12・#149）。v0.2.2〜v0.2.4 は作品02の電文と cmd の受け付けを変えないので、製品のコードは変えていません。
 
-1. `git -C external/iot-common-spec fetch --tags && git -C external/iot-common-spec checkout v0.2.2` で submodule を上げ、`git add external/iot-common-spec` でコミットする
-2. 契約テストキットの版を上げる：`.github/workflows/ci.yml` の `iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.1`（2か所）と `tools/qemu.sh` の同じ指定を `@v0.2.2` にする。手元は `uv tool install --force "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.2"`
-3. v0.2.2 の変更点（`docs/spec.md` の改訂履歴・`schemas/`・`profiles/mcu-cpp-01.yaml`）を読み、作品02に要る変更を `docs/open-questions.md` に書き出す
-4. `tests/unit/spec_samples_test.cpp`（samples の受け付け・破棄）、契約テスト（既定・fakehw・QEMU）、broker_restart.py を流す
-5. README の「対応する共通仕様」と「依存」の版を直す
+次の版に上げる手順（`<新しい版>` はタグの名前）：
+
+1. submodule を上げる：`git -C external/iot-common-spec fetch --tags && git -C external/iot-common-spec checkout <新しい版>`、`git add external/iot-common-spec`
+2. 契約テストキットの版を上げる：`.github/workflows/ci.yml`（2か所）と `tools/qemu.sh` の `iot-common-spec@…`。手元は `uv tool install --force "iotspec @ git+https://github.com/io0323/iot-common-spec@<新しい版>"`
+3. `CHANGELOG.md` の「各作品への影響」と、`schemas/`・`profiles/mcu-cpp-01.yaml`・`samples/` の差分を読み、作品02への影響を `docs/open-questions.md` に書き出す
+4. CTest（samples と BOOT のテストを含む）、`uv run tests/system/boot_schema.py`、契約テスト（既定・fakehw・QEMU）、broker_restart.py を流す
+5. この節と「依存」の表、CLAUDE.md・詳細設計書・テスト仕様書の版を直す
 
 ## 依存（すべて版を固定）
 
 | 依存 | 版 | 取り込み方 | 用途 |
 |---|---|---|---|
-| iot-common-spec | v0.2.1（e6280d0） | git submodule | Schema・サンプル・プロファイル・Mosquitto の設定・契約テストキット |
+| iot-common-spec | v0.2.4（ed56b24） | git submodule | Schema・サンプル・プロファイル・Mosquitto の設定・契約テストキット |
 | Eclipse Paho MQTT C | v1.3.16 | FetchContent | ホスト版の MQTT クライアント（MQTTAsync、TLS なし、静的ライブラリ） |
 | ESP-IDF | v5.5.6（esp-mqtt 0e9ec171） | Docker イメージ `espressif/idf:v5.5.6` | ターゲット版（ESP32-S3）のビルド |
 | jsmn | 25647e692c7906b96ffd2b05ca54c097948e879c | FetchContent | cmd の JSON の字句解析（ヒープを使わない） |
@@ -108,7 +109,7 @@ ctest --preset host-debug --output-on-failure
 external/iot-common-spec/deploy/mosquitto/gen_passwd.sh
 docker compose -f external/iot-common-spec/docker-compose.yml up -d mosquitto
 
-uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.1"
+uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.4"
 IOTSPEC_MQTT_PASSWORD=iotspec-dev \
   iotspec-contract --role mcu-cpp-01 --target-cmd "./build/host/mcu_cpp_01 --log contract-log.jsonl" --junit contract.xml
 ```
@@ -345,8 +346,9 @@ tools/          品質のイメージ（docker/quality.Dockerfile）・quality.s
 
 ## この後の作業（申し送り）
 
-- **共通仕様**：v0.2.2 のタグができたら上げる（上の「対応する共通仕様」の手順。#12）。次の2つは、共通仕様の変更案として io に渡す
-  - ESP_RST_PANIC の扱い（#7）
+- **共通仕様**：次の3つを、共通仕様の変更案として io に渡す。採用された版（v0.2.5）が出たら、別のフェーズで追従する
+  - ESP_RST_PANIC を作品01と揃えて watchdog にする案 A（#7。今は software のまま）
+  - MQTT で直接送る作品が、BOOT の `detail` に診断用の項目（`platform_reason`）を足してよいか（#150）
   - プロファイルへの SHT31 の2チャネルの追加（#142）
 - **作品03**：SNTP の1つ目のサーバーを MQTT のブローカーと同じホストにしている（#11・#111）
 - **CI**：NFR-03 の「自分のコードがヒープを確保しない」の grep は、PR ごとに手で流している。CI の手順に足すとよい（テスト仕様書の受け入れ基準の3つ目）
@@ -363,6 +365,7 @@ tools/          品質のイメージ（docker/quality.Dockerfile）・quality.s
 | P5 | 品質ゲート（カバレッジ・clang-tidy・cppcheck・lizard・Doxygen・ThreadSanitizer） | 完了（PR #5） |
 | P6 | ESP-IDF ターゲット版 | 完了（PR #6） |
 | P7 | RAM の見直しとエミュレーター（QEMU・Wokwi） | 完了（PR #7） |
-| P8 | 構成表のリファクタリング、拡張性の実証（SHT31）、書類の仕上げ | 完了（PR #8・#9・P8b の PR） |
+| P8 | 構成表のリファクタリング、拡張性の実証（SHT31）、書類の仕上げ | 完了（PR #8・#9・#10） |
+| P9 | 共通仕様 v0.2.4 への追従（製品のコードは変えない） | PR 作成済み |
 
 フェーズごとの目的と結果は [docs/prompts/README.md](docs/prompts/README.md) にあります。
