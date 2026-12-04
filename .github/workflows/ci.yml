@@ -43,6 +43,9 @@ jobs:
       - name: BOOT の event を共通仕様の Schema で検査（tests/system/boot_schema.py）
         run: uv run tests/system/boot_schema.py
 
+      - name: 構成の I2C の機器と Wokwi の配線図の突き合わせ（tools/check_wokwi_diagram.py。#151）
+        run: python3 tools/check_wokwi_diagram.py
+
       - name: Mosquitto（ACL・パスワード付き）
         # services: は使わない（サービスコンテナはリポジトリを取り出す前に起動するので設定ファイルを渡せない。contract-tests.md 第4章）
         run: |

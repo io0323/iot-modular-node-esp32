@@ -13,6 +13,7 @@
 | BOOT の Schema の検査 | `tests/system/boot_schema.py`。ターゲット版の対応表の全行（16件）の BOOT を、共通仕様の event の Schema で検査する（P9） | Mac と CI（host のジョブ） |
 | QEMU | `tools/qemu.sh test`（起動・4タスク・BOOT・stats）、`contract`、`soak 30`（NFR-03） | Mac と CI（soak は Mac で1回） |
 | Wokwi | `tools/wokwi.sh`：`wokwi/scenarios/` の4本（boot_readings・buttons_mode・wifi_heap・watchdog） | Mac と CI（main への push と PR のラベル `wokwi`。#133・#138） |
+| 構成と Wokwi の配線図の突き合わせ | `tools/check_wokwi_diagram.py`：構成（`src/config/hw_table.hpp`・`hw.cpp`）の I2C の機器のアドレスと、`wokwi/diagram.json`・`wokwi/chips/` の部品が1対1で対応し、I2C0 のピンにつながっていること（#151） | Mac と CI（host のジョブ） |
 | 品質の検査 | `tools/quality.sh all`：カバレッジ・clang-tidy・cppcheck・lizard・Doxygen | Mac と CI |
 | grep の検査 | 層の依存とヒープの型（PR の説明に載せている。下の NFR-03・NFR-05） | Mac（PR ごと） |
 

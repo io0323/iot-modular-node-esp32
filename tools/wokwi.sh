@@ -32,7 +32,7 @@ names=("$@")
 mkdir -p "$OUT"
 
 # チップ（C → WASM。wokwi-cli が WASI-SDK を取ってくる）
-for chip in bme280 bh1750; do
+for chip in bme280 bh1750 sht31; do
   (cd "$ROOT/wokwi/chips" && wokwi-cli chip compile -q "$chip.chip.c" -o "$chip.chip.wasm")
 done
 
