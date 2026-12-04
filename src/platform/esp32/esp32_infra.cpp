@@ -179,7 +179,9 @@ constexpr std::array<ResetRow, 16> kResetRows{{
     {ESP_RST_JTAG, C::Unknown, "ESP_RST_JTAG"},
     {ESP_RST_EFUSE, C::Unknown, "ESP_RST_EFUSE"},
     {ESP_RST_PWR_GLITCH, C::PowerGlitch, "ESP_RST_PWR_GLITCH"},
-    {ESP_RST_CPU_LOCKUP, C::Unknown, "ESP_RST_CPU_LOCKUP"},
+    // ESP-IDF v5.5.6 components/esp_system/include/esp_system.h 40行目：
+    //   ESP_RST_CPU_LOCKUP, //!< Reset due to CPU lock up (double exception)
+    {ESP_RST_CPU_LOCKUP, C::CpuLockup, "ESP_RST_CPU_LOCKUP"},
 }};
 
 const ResetRow& reset_row() {

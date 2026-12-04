@@ -17,7 +17,7 @@
   - SHT31（温湿度）を実際に足した PR では、既存のファイルの変更が「追加1行×7」でした。内訳は、構成表の行と include、ビルド定義です
   - ただしそうなったのは P8 で構成表を「1行が1台」の表に直した後で、P3〜P7 の構成表では満たしていませんでした（[拡張性の実証](#拡張性の実証p8asht31-の追加)）
 - **検証の範囲**：実機を使わずに確かめています
-  - 単体テストとホスト結合テスト（238件）
+  - 単体テストとホスト結合テスト（239件）
   - 共通仕様の契約テスト（ホスト版と QEMU のファームウェア）
   - ブローカーの停止・再開の試験
   - 品質の検査（カバレッジ・clang-tidy・cppcheck・lizard・Doxygen・ThreadSanitizer）
@@ -49,7 +49,7 @@ flowchart LR
 
 | 項目 | 値 |
 |---|---|
-| テスト | CTest 238件（host-debug・host-release・host-tsan とも合格）、契約テスト 9/9（ホスト版の既定・fakehw・TSan、QEMU のファームウェア） |
+| テスト | CTest 239件（host-debug・host-release・host-tsan とも合格）、契約テスト 9/9（ホスト版の既定・fakehw・TSan、QEMU のファームウェア） |
 | カバレッジ（行） | domain 92.5%・app 96.1%（合格条件 80% 以上）、infra 96.2%・drivers 90.2% |
 | 静的な検査 | clang-tidy 0・cppcheck 0・Doxygen の警告 0・循環的複雑度の最大 10 |
 | ターゲット版の RAM | 静的な DIRAM 231,479／341,760 バイト（67.7%。P6 は 88.8%） |
@@ -74,7 +74,7 @@ flowchart LR
 [iot-common-spec](https://github.com/io0323/iot-common-spec) **v0.2.5**（`external/iot-common-spec` に submodule で固定）。
 P1〜P8（v0.1.0）は1つ前の固定版で作り、P9 で v0.2.4 に上げました（[docs/open-questions.md](docs/open-questions.md) #12・#149）。v0.2.2〜v0.2.4 は作品02の電文と cmd の受け付けを変えないので、製品のコードは変えていません。
 
-v0.2.5 は、作品02の変更案（[docs/design/03-common-spec-cr-v0.2.5.md](docs/design/03-common-spec-cr-v0.2.5.md) の CR-1〜3）を採用した版です。P12 で v0.2.5 に上げ、パニックによる再起動（`ESP_RST_PANIC`）の reset_reason を `software` から `watchdog` に変えました（共通仕様 #51、[docs/open-questions.md](docs/open-questions.md) #7）。BOOT の `platform_reason`（#52）は今の電文のまま仕様に入りました。SHT31 の2チャネル（#53）に合わせて、ホスト版の模擬機器にも SHT31 を足しました（#152）。
+v0.2.5 は、作品02の変更案（[docs/design/03-common-spec-cr-v0.2.5.md](docs/design/03-common-spec-cr-v0.2.5.md) の CR-1〜3）を採用した版です。P12 で v0.2.5 に上げ、パニックによる再起動（`ESP_RST_PANIC`）の reset_reason を `software` から、CPU のロックアップ（`ESP_RST_CPU_LOCKUP`）を `unknown` から、どちらも `watchdog` に変えました（共通仕様 #51、[docs/open-questions.md](docs/open-questions.md) #7・#153）。BOOT の `platform_reason`（#52）は今の電文のまま仕様に入りました。SHT31 の2チャネル（#53）に合わせて、ホスト版の模擬機器にも SHT31 を足しました（#152）。
 
 次の版に上げる手順（`<新しい版>` はタグの名前）：
 

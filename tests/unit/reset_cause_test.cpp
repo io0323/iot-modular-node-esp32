@@ -28,6 +28,7 @@ INSTANTIATE_TEST_SUITE_P(DesignChapter6, ResetReasonTable,
                                            std::pair{C::Brownout, std::string_view{"brownout"}},
                                            std::pair{C::PowerGlitch, std::string_view{"brownout"}},
                                            std::pair{C::DeepSleep, std::string_view{"low_power"}},
+                                           std::pair{C::CpuLockup, std::string_view{"watchdog"}},  // v0.2.5 #51
                                            std::pair{C::Unknown, std::string_view{"unknown"}}));
 
 TEST(ResetReason, OutOfRangeValueIsUnknown) {
