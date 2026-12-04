@@ -1,4 +1,4 @@
-// BOOT の event と、共通仕様 v0.2.4 の再起動要因（P9。共通仕様 #38）。
+// BOOT の event と、共通仕様 v0.2.5 の再起動要因（P9・P12。共通仕様 #38・#51）。
 //
 // 1. 対応表が出す文字列が、schemas/common.schema.json の reset_reason の列挙にすべて入っている
 // 2. ターゲット版の対応表（src/platform/esp32/esp32_infra.cpp の kResetRows）の全行について BOOT の event を作り、

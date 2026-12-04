@@ -8,7 +8,7 @@
 |---|---|---|
 | 単体テスト | GoogleTest。`tests/unit/*_test.cpp`。ドライバは、データシートのレジスタ応答を再現する I2C のフェイクで確かめる | CTest（host-debug・host-release・host-tsan）、Mac と CI |
 | ホスト結合テスト | アプリ全体（Node）を、フェイクの MQTT・仮想の時計で動かす。`tests/integration/node_test.cpp`（模擬機器）、`node_fakehw_test.cpp`・`node_sht31_test.cpp`（ドライバとフェイクの機器） | CTest、Mac と CI |
-| 契約テスト | iot-common-spec v0.2.4 の `iotspec-contract --role mcu-cpp-01`。ACL・パスワード付きの Mosquitto に対して9件 | ホスト版（既定・`--devices fakehw`・TSan）、QEMU のファームウェア（qemu-fakehw）。Mac と CI |
+| 契約テスト | iot-common-spec v0.2.5 の `iotspec-contract --role mcu-cpp-01`。ACL・パスワード付きの Mosquitto に対して9件 | ホスト版（既定・`--devices fakehw`・TSan）、QEMU のファームウェア（qemu-fakehw）。Mac と CI |
 | ブローカーの停止・再開 | `tests/system/broker_restart.py`。Mosquitto を止めて戻し、LWT・再接続・LOST／RESTORED を確かめる | ホスト版（ASan・TSan）、Mac と CI |
 | BOOT の Schema の検査 | `tests/system/boot_schema.py`。ターゲット版の対応表の全行（16件）の BOOT を、共通仕様の event の Schema で検査する（P9） | Mac と CI（host のジョブ） |
 | QEMU | `tools/qemu.sh test`（起動・4タスク・BOOT・stats）、`contract`、`soak 30`（NFR-03） | Mac と CI（soak は Mac で1回） |

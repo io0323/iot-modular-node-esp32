@@ -1,6 +1,6 @@
 # 未決の論点（open questions）
 
-仕様（iot-common-spec v0.2.4）・設計書・フェーズのプロンプトに書かれていない、または食い違いがあり、判断が必要になった点を記録する。
+仕様（iot-common-spec v0.2.5）・設計書・フェーズのプロンプトに書かれていない、または食い違いがあり、判断が必要になった点を記録する。
 判断した内容は「状態」の列に「決定（日付と内容）」として書く。プロンプトと食い違う場合は、ここの決定が優先する（CLAUDE.md「正とする書類」の2番目）。
 
 状態：`未決`（判断待ち）／`仮実装`（推奨案で進めている）／`決定`／`申し送り`（作品02の外に渡した）
@@ -195,3 +195,4 @@
 | 149 | 作品02 | v0.2.2〜v0.2.4 の作品02への影響（#12 の確かめ） | — | — | 決定（2026-12-04、P9 プロンプト）：製品のコードは変えない。確かめた内容：mcu-cpp-01 と共通部分の契約テスト、cmd・cmd_ack・state の Schema、`profiles/mcu-cpp-01.yaml`、Mosquitto の設定は変わっていない。作品02に関わるのは、event の Schema が BOOT の `detail.reset_reason` を7値で検査するようになったこと（v0.2.2 #38）だけで、対応表の値はすべて7値に入る（`BootEvent` のテストと `tests/system/boot_schema.py`） |
 | 150 | 共通仕様 | BOOT の `detail.platform_reason`。v0.2.2 #38 は「MQTT の event の BOOT は `detail` を `{"reset_reason": ...}` だけにする」とするが、文脈は作品03が UART の BOOT を変換するときの決まりで、event の Schema は `detail` にほかの項目を許す | — | — | 申し送り（2026-12-04、P9 プロンプト）：作品02は MQTT で直接送る BOOT に `platform_reason` を入れたままにする。「MQTT で直接送る作品が `detail` に診断用の項目を足してよいか」を、#7 の案 A と同じ変更案に含めて確かめる。変更案：`docs/design/03-common-spec-cr-v0.2.5.md` の CR-2（2026-12-04、P11） |
 | 151 | 作品02 | Wokwi の `boot_readings` が不合格。PR #9（SHT31 の追加、P8）から、Wokwi の配線図に SHT31 がないため、起動時に SHT31 の初期化が失敗し（`init_failed`）、diag の `read_errors` が0にならない。シナリオは `"read_errors":0` を待つので40秒で時間切れになる（main の run 45604300906、P9 の run 47299338106。ほかの3本は合格） | — | — | 決定（2026-12-04、P10 プロンプト）：案1。SHT31 のカスタムチップ（`wokwi/chips/sht31.chip.c`・`.json`）を作り、配線図の I2C0（0x44）につなぐ。チップは P8a のフェイクと同じく、データシートの命令（単発計測・高い再現性・クロックストレッチなし、ソフトリセット）と応答（温度・湿度の各2バイト＋CRC-8）を再現し、決まった生値（21.000 ℃・40.000 %RH。docs/quality.md「Wokwi の SHT31」）を返す。案2（シナリオの待つ条件を変える）は採らない。配線図が構成表と食い違ったままになり、初期化の失敗を見逃すため。再発を防ぐため、構成の I2C の機器と配線図の部品を突き合わせる試験（`tools/check_wokwi_diagram.py`）を CI の host ジョブで流す |
+| 152 | 作品02 | ホスト版の既定の構成（`--devices sim`、P2 の模擬機器、`src/config/devices.cpp`）の state の `channels[]` が5チャネルで、v0.2.5 の `profiles/mcu-cpp-01.yaml`（7チャネル。#53）と一致しない。P8 で SHT31 を実機の構成表（`hw_table.hpp`）にだけ足したため。実機と `--devices fakehw` は7チャネルで一致する。契約テストは state からチャネルを読むので、どちらでも合格する | A：模擬機器の構成に SHT31 の2チャネル（temp_aux・humidity_aux、2000ms）を足す／B：模擬機器は5チャネルのままにし、プロファイルとの差を書類に書く | A（既定の構成は CI の契約テストで mcu-cpp-01 として振る舞うので、プロファイルにそろえる） | 決定（2026-12-04、io 回答）：A。`src/config/devices.cpp` の模擬機器に SHT31（`temp_aux`・`humidity_aux`、2000ms、21.0 ℃・40.0 %RH）を足し、構成表の順（BME280・BH1750・土壌水分・SHT31）にそろえた。これで既定・fakehw・実機の3つの構成が、どれも v0.2.5 のプロファイルの7チャネルと一致する |

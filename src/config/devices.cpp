@@ -30,6 +30,13 @@ constexpr std::array<ChannelSpec, 1> kBh1750Channels{{{"lux", Unit::Lux, 1000}}}
 constexpr std::array<std::int32_t, 1> kBh1750Values{300000};  // 300 lux
 constexpr std::array<ChannelSpec, 1> kSoilChannels{{{"soil", Unit::Pct, 10000}}};
 constexpr std::array<std::int32_t, 1> kSoilValues{40000};  // 40.0 pct
+// SHT31（P8 で実機の構成表に足した。v0.2.5 #53 でプロファイルに入ったので模擬機器にも足す。open-questions #152）。
+// 値は Wokwi のチップと同じにし、BME280 の模擬値と区別できるようにする
+constexpr std::array<ChannelSpec, 2> kSht31Channels{{
+    {"temp_aux", Unit::DegC, 2000},
+    {"humidity_aux", Unit::PctRh, 2000},
+}};
+constexpr std::array<std::int32_t, 2> kSht31Values{21000, 40000};  // 21.0 degC、40.0 pct_rh
 
 // ---- アクチュエーター
 constexpr ActuatorSpec kFanMain{"fan_main", 0, 1000, {}};
@@ -42,6 +49,7 @@ struct SimRig {
   SimSensor bme280{"bme280", kBme280Channels, kBme280Values, 2000ms};
   SimSensor bh1750{"bh1750", kBh1750Channels, kBh1750Values, 1000ms};
   SimSensor soil{"soil_moisture", kSoilChannels, kSoilValues, 10000ms};
+  SimSensor sht31{"sht31", kSht31Channels, kSht31Values, 2000ms};
 
   SimActuator fan_main{kFanMain};
   SimActuator led_grow{kLedGrow};
@@ -58,8 +66,8 @@ struct SimRig {
   std::array<IInterlock*, 2> pump_interlocks{&pump_max_on, &pump_off_on_soil_fault};
 
   // ---- 構成表（1行が1台）
-  std::array<domain::ISensor*, 3> sensors{&bme280, &bh1750, &soil};
-  std::array<SimSensor*, 3> sim_sensors{&bme280, &bh1750, &soil};
+  std::array<domain::ISensor*, 4> sensors{&bme280, &bh1750, &soil, &sht31};
+  std::array<SimSensor*, 4> sim_sensors{&bme280, &bh1750, &soil, &sht31};
   std::array<ActuatorBinding, 4> actuators{{
       {&fan_main, fan_interlocks},
       {&led_grow, {}},
