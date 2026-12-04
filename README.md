@@ -74,7 +74,7 @@ flowchart LR
 [iot-common-spec](https://github.com/io0323/iot-common-spec) **v0.2.5**（`external/iot-common-spec` に submodule で固定）。
 P1〜P8（v0.1.0）は1つ前の固定版で作り、P9 で v0.2.4 に上げました（[docs/open-questions.md](docs/open-questions.md) #12・#149）。v0.2.2〜v0.2.4 は作品02の電文と cmd の受け付けを変えないので、製品のコードは変えていません。
 
-v0.2.5 は、作品02の変更案（[docs/design/03-common-spec-cr-v0.2.5.md](docs/design/03-common-spec-cr-v0.2.5.md) の CR-1〜3）を採用した版です。P12 で v0.2.5 に上げました。
+v0.2.5 は、作品02の変更案（[docs/design/03-common-spec-cr-v0.2.5.md](docs/design/03-common-spec-cr-v0.2.5.md) の CR-1〜3）を採用した版です。P12 で v0.2.5 に上げ、パニックによる再起動（`ESP_RST_PANIC`）の reset_reason を `software` から `watchdog` に変えました（共通仕様 #51、[docs/open-questions.md](docs/open-questions.md) #7）。BOOT の `platform_reason`（#52）は今の電文のまま仕様に入りました。SHT31 の2チャネル（#53）に合わせて、ホスト版の模擬機器にも SHT31 を足しました（#152）。
 
 次の版に上げる手順（`<新しい版>` はタグの名前）：
 
@@ -348,10 +348,6 @@ tools/          品質のイメージ（docker/quality.Dockerfile）・quality.s
 
 ## この後の作業（申し送り）
 
-- **共通仕様**：次の3つを、共通仕様の変更案として io に渡す。採用された版（v0.2.5）が出たら、別のフェーズで追従する
-  - ESP_RST_PANIC を作品01と揃えて watchdog にする案 A（#7。今は software のまま）
-  - MQTT で直接送る作品が、BOOT の `detail` に診断用の項目（`platform_reason`）を足してよいか（#150）
-  - プロファイルへの SHT31 の2チャネルの追加（#142）
 - **作品03**：SNTP の1つ目のサーバーを MQTT のブローカーと同じホストにしている（#11・#111）
 - **CI**：NFR-03 の「自分のコードがヒープを確保しない」の grep は、PR ごとに手で流している。CI の手順に足すとよい（テスト仕様書の受け入れ基準の3つ目）
 - **模擬機器の構成表**：`config/devices.cpp` の `SimRig` は表にしていない（#147）。模擬機器を足すことがあれば、実機用と同じ表にする
@@ -370,6 +366,7 @@ tools/          品質のイメージ（docker/quality.Dockerfile）・quality.s
 | P8 | 構成表のリファクタリング、拡張性の実証（SHT31）、書類の仕上げ | 完了（PR #8・#9・#10） |
 | P9 | 共通仕様 v0.2.4 への追従（製品のコードは変えない） | 完了（PR #12） |
 | P10 | Wokwi の配線図に SHT31 を足す（#151。製品のコードは変えない） | 完了（PR #13） |
-| P11 | 共通仕様 v0.2.5 の変更案を書く（書類だけ） | PR 作成済み |
+| P11 | 共通仕様 v0.2.5 の変更案を書く（書類だけ） | 完了（PR #14） |
+| P12 | 共通仕様 v0.2.5 への追随（パニックを watchdog に） | PR 作成済み |
 
 フェーズごとの目的と結果は [docs/prompts/README.md](docs/prompts/README.md) にあります。
