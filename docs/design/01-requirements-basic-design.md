@@ -6,6 +6,8 @@ Nov 20, 2026 · @io
 
 2026-11-25：プログラム先行の段階（P1〜P8）を終えた実装との差を第8章にまとめた。第1〜7章は設計時の記述のまま残し、実装が違う箇所は第8章を正とする。詳細はリポジトリ [io0323/iot-modular-node-esp32](https://github.com/io0323/iot-modular-node-esp32) の `docs/design/02-detailed-design.md`（第10章）と `docs/open-questions.md`。
 
+2026-12-04：共通仕様 v0.2.5 に合わせて、第6章のリセット要因の表（ESP\_RST\_PANIC・ESP\_RST\_CPU\_LOCKUP を watchdog）と第8章の共通仕様の行を直した。
+
 ## 1. 概要とスコープ
 
 種類の違う複数のセンサーとアクチュエーターを共通インターフェースで扱い、機器の追加や交換に既存コードを変更せず対応できるスマート制御ユニットをC++で開発する。対象はESP32-S3（デュアルコア240MHz、Wi-Fi）、ESP-IDF v5系とFreeRTOSを使う。
@@ -238,8 +240,9 @@ public:
 | `ESP_RST_POWERON` | power\_on |
 | `ESP_RST_EXT` | pin |
 | `ESP_RST_SW` | software |
-| `ESP_RST_PANIC` | software（作品01と揃えるため共通仕様の変更案で確認する） |
+| `ESP_RST_PANIC` | watchdog（共通仕様 v0.2.5 #51：ソフトウェアの異常による再起動は watchdog） |
 | `ESP_RST_INT_WDT`・`ESP_RST_TASK_WDT`・`ESP_RST_WDT` | watchdog |
+| `ESP_RST_CPU_LOCKUP` | watchdog（CPU のロックアップ＝ダブル例外。v0.2.5 #51） |
 | `ESP_RST_BROWNOUT`・`ESP_RST_PWR_GLITCH` | brownout |
 | `ESP_RST_DEEPSLEEP` | low\_power |
 | そのほか（`ESP_RST_UNKNOWN`・USB・JTAG など） | unknown |
@@ -312,6 +315,6 @@ P1〜P8 の実装は、受け入れ基準（MVP）の3項目を満たした（�
 | SNTP 未同期の間の扱い | SNTP で同期してから MQTT に接続する。同期前のイベントは単調時計で記録し、同期後に ts を求めて送る | ts は必須で、ts\_source は device か gateway だけのため | #64・#65・ADR 0003 |
 | 初期化後はヒープ確保なし | 自分のコードは確保しない。電文は値で持ち、送るときに作り直す（DIRAM 88.8% → 67.7%、Wi-Fi 接続後のヒープの最低残量 約144KB） | RAM の確保 | #114〜#117・ADR 0004 |
 | 検証：QEMU か Wokwi | QEMU：起動・タスク・BOOT・ファームウェアへの契約テスト（仮想 Ethernet・フェイクの機器）・30分の試験。Wokwi：I2C・ADC・ボタン・OLED・Wi-Fi・ヒープ・タスクウォッチドッグ。どちらも CI | QEMU は Wi-Fi・I2C・ADC がなく、タスクウォッチドッグも働かない。Wokwi は無料ではローカルの MQTT につなげない | #119〜#136 |
-| 共通仕様 v0.2.2 を取り込む | v0.2.1 で完成。v0.2.2・ESP\_RST\_PANIC の扱い・SHT31 の2チャネルのプロファイルは共通仕様への申し送り | v0.2.2 のタグがまだない | #7・#12・#142 |
+| 共通仕様の版（設計時は v0.2.2 を取り込む予定） | v0.2.5 に追従（v0.1.2）。ESP\_RST\_PANIC と ESP\_RST\_CPU\_LOCKUP は watchdog（#51）、BOOT の platform\_reason は v0.2.5 で定めた任意の項目（#52）、SHT31 の2チャネルはプロファイルに入った（#53）。ホスト版の模擬機器にも SHT31 を足した | v0.2.1 で完成させた後、v0.2.4（v0.1.1）、v0.2.5（v0.1.2）の順に追従した。v0.2.5 は作品02の変更案（CR-1〜3）から | #7・#12・#142・#150・#152・#153 |
 
 実機フェーズで確かめること：ドライバと実機の差、OLED の向き、応答時間（NFR-02）、24時間のヒープ（NFR-03）、AP 復旧後の再接続（NFR-08）、I2C のバスの回復・Wi-Fi の再接続・再接続直後の一括送信でのスタック、ライトスリープと消費電流、土壌水分の校正値、ピンの割り当て。
