@@ -24,7 +24,10 @@ enum class PlatformResetCause : std::uint8_t {
   Unknown,            ///< そのほか（ESP_RST_UNKNOWN・USB・JTAG・SDIO・eFuse・CPU のロックアップなど）
 };
 
-/// @brief BOOT の detail.reset_reason の値（基本設計書 第6章の表）。
+/// @brief BOOT の detail.reset_reason の値（基本設計書 第6章の表。Panic は共通仕様 v0.2.5 #51 で watchdog）。
+///
+/// 共通仕様 v0.2.5 #51 の原則：software は意図した再起動（コマンドによる再起動・OTA など）だけ。
+/// ソフトウェアの異常による再起動（パニック・ウォッチドッグ）は watchdog。
 /// @param cause リセット要因
 /// @return power_on・pin・software・watchdog・brownout・low_power・unknown のどれか
 constexpr std::string_view reset_reason_of(PlatformResetCause cause) {
@@ -33,7 +36,7 @@ constexpr std::string_view reset_reason_of(PlatformResetCause cause) {
       "power_on",  // PowerOn
       "pin",       // External
       "software",  // Software
-      "software",  // Panic（作品01と揃えるため共通仕様の変更案で確かめる。基本設計書）
+      "watchdog",  // Panic（ソフトウェアの異常による再起動は watchdog。共通仕様 v0.2.5 #51）
       "watchdog",  // InterruptWatchdog
       "watchdog",  // TaskWatchdog
       "watchdog",  // OtherWatchdog

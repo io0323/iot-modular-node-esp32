@@ -21,7 +21,7 @@ INSTANTIATE_TEST_SUITE_P(DesignChapter6, ResetReasonTable,
                          ::testing::Values(std::pair{C::PowerOn, std::string_view{"power_on"}},
                                            std::pair{C::External, std::string_view{"pin"}},
                                            std::pair{C::Software, std::string_view{"software"}},
-                                           std::pair{C::Panic, std::string_view{"software"}},
+                                           std::pair{C::Panic, std::string_view{"watchdog"}},  // v0.2.5 #51
                                            std::pair{C::InterruptWatchdog, std::string_view{"watchdog"}},
                                            std::pair{C::TaskWatchdog, std::string_view{"watchdog"}},
                                            std::pair{C::OtherWatchdog, std::string_view{"watchdog"}},
