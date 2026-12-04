@@ -135,7 +135,7 @@ MQTT のパスワードは、ビルドのディレクトリ（`build/`。コミ�
 | タスクウォッチドッグからの再起動（BOOT が watchdog） | ×（働かない。#131） | ○ | QEMU：資料は「Timer Group watchdog timers are emulated」とするが、ESP-IDF v5.5.6 同梱の QEMU（esp_develop_9.2.2_20260417）では段階の割り込みもリセットも起きなかった（#131） |
 | Wi-Fi | × | ○（Wokwi-GUEST） | QEMU：esp-toolchain-docs の `qemu/esp32s3/README.md` の対応する周辺の一覧に Wi-Fi がない。Wokwi：docs.wokwi.com/guides/esp32-wifi「virtual WiFi access point called Wokwi-GUEST. It is an open access point」（チャネル 6） |
 | MQTT（ACL・パスワード付きの Mosquitto）と契約テスト | ○（OpenCores Ethernet。9件合格） | × | QEMU：同 README の一覧に「OpenCores Ethernet MAC」。`idf.py qemu` も `-nic user,model=open_eth` を付ける。Wokwi：ローカルにつなぐ Private Gateway（`host.wokwi.internal`）は「only available for paying users」（同 esp32-wifi）で、wokwi-cli・CI で使えるかは資料に書かれていない。公開のブローカーは使わない（#122） |
-| I2C の機器（BME280・BH1750・SSD1306） | ×（フェイクに替えて確かめる。#132） | ○（BME280・BH1750 はカスタムチップ、SSD1306 は部品） | QEMU：同 README の一覧に I2C がない。Wokwi：部品の一覧に BME280・BH1750 がない。チップは Custom Chips API（`wokwi-api.h`）でデータシートのレジスタだけを再現し、値は P3 のフェイクと同じ（#127） |
+| I2C の機器（BME280・BH1750・SHT31・SSD1306） | ×（フェイクに替えて確かめる。#132） | ○（BME280・BH1750・SHT31 はカスタムチップ、SSD1306 は部品） | QEMU：同 README の一覧に I2C がない。Wokwi：部品の一覧に BME280・BH1750・SHT31 がない。チップは Custom Chips API（`wokwi-api.h`）でデータシートのレジスタや命令だけを再現する。BME280・BH1750 の値は P3 のフェイクと同じ（#127）。SHT31 は下の「Wokwi の SHT31」（#151） |
 | ADC（土壌水分） | ×（起動時に止まるので使わない。#129） | ○（ポテンショメーター） | QEMU：同 README の一覧に ADC がない。esp_adc の起動時の校正が終わらない（#129） |
 | PWM（LEDC）・GPIO の出力 | × | △（LED・リレーをつなぐが、シナリオでは確かめない） | QEMU：同 README の一覧に LEDC・GPIO がない |
 | ボタンとモード（FR-08） | × | ○ | Wokwi：wokwi-pushbutton の制御 `pressed` |
@@ -144,6 +144,28 @@ MQTT のパスワードは、ビルドのディレクトリ（`build/`。コミ�
 | NFR-03（ヒープが減らない） | ○（30分） | × | 24時間は実機フェーズ（#125） |
 | I2C のバスの回復・センサーの故障と復帰 | × | × | どちらも機器の故障を入れられない。ホスト版（fakehw と単体テスト）で確かめる |
 | ライトスリープ・消費電流・電源の瞬断 | × | × | P6 で入れていない（#107）。実機フェーズ |
+
+### Wokwi の SHT31（P10）
+
+Wokwi には SHT31 の部品がないので、カスタムチップ（`wokwi/chips/sht31.chip.c`）を作りました（#151）。
+P8 で SHT31 を構成表に足したときに配線図へ足し忘れ、Wokwi の `boot_readings` が不合格になっていたためです。
+
+- データシート（Sensirion「Datasheet SHT3x-DIS」December 2022 - Version 7）の命令と応答だけを再現する。考え方は P8a のフェイク（`src/drivers/fake/fake_sht31.hpp`）と同じ
+  - アドレス 0x44（3.4 節 表8）。配線図では I2C0（GPIO 8・9）につなぐ
+  - 単発計測・高い再現性・クロックストレッチなし 0x2400（4.3 節 表9）と、ソフトリセット 0x30A2（4.9 節 表14）
+  - 結果は温度2バイト・CRC、湿度2バイト・CRC の6バイト（4.4 節）。CRC-8 は 4.12 節 表20
+  - 計測中（12.5 ms。2.2 節 表4）とソフトリセットの直後（1.5 ms）は、応答しない（NACK）
+- 返す値は決まった値で、BME280 のチップ（約 25.1 ℃）と区別できるようにした
+
+| チャネル | 生値 | 換算後（4.13 節の式） |
+|---|---|---|
+| temp_aux | 0x608C（24716） | 21.000 ℃ |
+| humidity_aux | 0x6666（26214） | 40.000 %RH |
+
+OLED に出るのは BME280 の気温と湿度だけなので、SHT31 を足しても画面の基準の画像は変わりません。
+
+構成の I2C の機器と、配線図の部品が対応していることは `tools/check_wokwi_diagram.py` で確かめます（CI の host ジョブ）。
+構成（`src/config/hw_table.hpp`・`hw.cpp`）の `i2c(hw, アドレス)` と、配線図の部品のアドレス（カスタムチップの `#define ADDR`、SSD1306 の `i2cAddress`）を1対1で突き合わせ、SDA・SCL が I2C0 のピンにつながっているかも見ます。
 
 ### 測った値（P7）
 
@@ -170,7 +192,7 @@ Wi-Fi と MQTT の接続を同時に測れる環境はありません。QEMU で
 ### Wokwi の時間と無料枠
 
 - 無料の利用者の CI は、シミュレーションの時間で30日あたり50分まで、1回の実行は実際の経過時間で5分まで（docs.wokwi.com/wokwi-ci/getting-started「Free users: 50 minutes」「The simulation time is calculated as the sum of the simulation time of all the tests」）
-- `tools/wokwi.sh` は、シナリオごとのシミュレーションの時間と合計をログに出す。P7 の目安：boot_readings 13秒・buttons_mode 41秒・wifi_heap 62秒・watchdog 17秒、合計で約133秒。無料枠では30日におよそ22回流せる
+- `tools/wokwi.sh` は、シナリオごとのシミュレーションの時間と合計をログに出す。P7 の目安：boot_readings 13秒・buttons_mode 41秒・wifi_heap 62秒・watchdog 17秒、合計で約133秒。P10 で SHT31 を足した後も同じだった（2026-12-04、Mac）。無料枠では30日におよそ22回流せる
 - タイムアウト（シミュレーションの時間）は、目安の約2倍に設定している。boot_readings 40秒・buttons_mode 60秒・wifi_heap 90秒・watchdog 40秒
 - CI の Wokwi は別のワークフロー（`.github/workflows/wokwi.yml`）。動くのは次のときだけ：main への push で `firmware/`・`src/`・`wokwi/` が変わったとき、PR にラベル `wokwi` を付けたとき、手動の実行のとき（#133・#138。手動の実行は、ワークフローのファイルが main にあるときだけ使える）
 - Wokwi のサーバーとの接続が、シミュレーションが始まる前に切れることがある（API Error、code 1006。P7 で2回あった）。時間を使わずに失敗したときだけ、15秒待って2回まで流し直す
