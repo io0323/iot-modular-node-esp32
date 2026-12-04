@@ -12,3 +12,7 @@ binary = 'chips/bme280.chip.wasm'
 [[chip]]
 name = 'bh1750'
 binary = 'chips/bh1750.chip.wasm'
+
+[[chip]]
+name = 'sht31'
+binary = 'chips/sht31.chip.wasm'
