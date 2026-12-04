@@ -74,6 +74,8 @@ flowchart LR
 [iot-common-spec](https://github.com/io0323/iot-common-spec) **v0.2.4**（`external/iot-common-spec` に submodule で固定）。
 P1〜P8（v0.1.0）は1つ前の固定版で作り、P9 で v0.2.4 に上げました（[docs/open-questions.md](docs/open-questions.md) #12・#149）。v0.2.2〜v0.2.4 は作品02の電文と cmd の受け付けを変えないので、製品のコードは変えていません。
 
+v0.2.5 への変更案（リセット要因の原則、BOOT の `platform_reason`、SHT31 のチャネル）は [docs/design/03-common-spec-cr-v0.2.5.md](docs/design/03-common-spec-cr-v0.2.5.md) にあります。
+
 次の版に上げる手順（`<新しい版>` はタグの名前）：
 
 1. submodule を上げる：`git -C external/iot-common-spec fetch --tags && git -C external/iot-common-spec checkout <新しい版>`、`git add external/iot-common-spec`
@@ -367,6 +369,7 @@ tools/          品質のイメージ（docker/quality.Dockerfile）・quality.s
 | P7 | RAM の見直しとエミュレーター（QEMU・Wokwi） | 完了（PR #7） |
 | P8 | 構成表のリファクタリング、拡張性の実証（SHT31）、書類の仕上げ | 完了（PR #8・#9・#10） |
 | P9 | 共通仕様 v0.2.4 への追従（製品のコードは変えない） | 完了（PR #12） |
-| P10 | Wokwi の配線図に SHT31 を足す（#151。製品のコードは変えない） | PR 作成済み |
+| P10 | Wokwi の配線図に SHT31 を足す（#151。製品のコードは変えない） | 完了（PR #13） |
+| P11 | 共通仕様 v0.2.5 の変更案を書く（書類だけ） | PR 作成済み |
 
 フェーズごとの目的と結果は [docs/prompts/README.md](docs/prompts/README.md) にあります。
