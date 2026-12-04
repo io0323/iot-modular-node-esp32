@@ -367,6 +367,7 @@ tools/          品質のイメージ（docker/quality.Dockerfile）・quality.s
 | P9 | 共通仕様 v0.2.4 への追従（製品のコードは変えない） | 完了（PR #12） |
 | P10 | Wokwi の配線図に SHT31 を足す（#151。製品のコードは変えない） | 完了（PR #13） |
 | P11 | 共通仕様 v0.2.5 の変更案を書く（書類だけ） | 完了（PR #14） |
-| P12 | 共通仕様 v0.2.5 への追随（パニックを watchdog に） | PR 作成済み |
+| P12 | 共通仕様 v0.2.5 への追随（パニックを watchdog に） | 完了（PR #15） |
+| P13 | 基本設計書の写しを v0.2.5 の版に差し替える（書類だけ） | PR 作成済み |
 
 フェーズごとの目的と結果は [docs/prompts/README.md](docs/prompts/README.md) にあります。
