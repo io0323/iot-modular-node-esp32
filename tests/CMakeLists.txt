@@ -33,3 +33,6 @@ node_add_test(unit_ui_service unit/ui_service_test.cpp)
 # ホスト結合テスト（FakeMqttLink と仮想時計でアプリ全体を動かす）
 node_add_test(integration_node integration/node_test.cpp)
 node_add_test(integration_node_fakehw integration/node_fakehw_test.cpp)
+node_add_test(integration_boot_event integration/boot_event_test.cpp)
+target_compile_definitions(integration_boot_event PRIVATE
+  NODE_BOOT_EVENTS_FILE="${CMAKE_CURRENT_BINARY_DIR}/boot_events.jsonl")
