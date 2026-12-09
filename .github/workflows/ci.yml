@@ -57,9 +57,9 @@ jobs:
           done
           echo "::error::Mosquitto のポート 1883 が開かない"; exit 1
 
-      - name: 契約テストキット（iot-common-spec v0.2.6）
+      - name: 契約テストキット（iot-common-spec v0.2.7）
         run: |
-          uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.6"
+          uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.7"
           echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
 
       - name: 契約テスト（--role mcu-cpp-01、既定の模擬機器）
@@ -165,9 +165,9 @@ jobs:
           done
           echo "::error::Mosquitto のポート 1883 が開かない"; exit 1
 
-      - name: 契約テストキット（iot-common-spec v0.2.6）
+      - name: 契約テストキット（iot-common-spec v0.2.7）
         run: |
-          uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.6"
+          uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.7"
           echo "$(uv tool dir --bin)" >> "$GITHUB_PATH"
 
       - name: 契約テスト（--role mcu-cpp-01、既定の模擬機器、TSan）
