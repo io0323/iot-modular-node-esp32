@@ -12,7 +12,7 @@
   - 作品03からの指令（リース付き）
   - 安全インターロック（どの経路より優先）
 
-  出力を決めるのは `ControlArbiter` の1か所だけです。計測値・イベント・状態は、共通仕様（iot-common-spec v0.2.6）の電文で MQTT に送ります
+  出力を決めるのは `ControlArbiter` の1か所だけです。計測値・イベント・状態は、共通仕様（iot-common-spec v0.2.7）の電文で MQTT に送ります
 - **主題：機器の追加は「新しいクラス＋構成表1行」**：センサーとアクチュエーターは `ISensor`・`IActuator` だけで扱い、app は具体的な機器を知りません
   - SHT31（温湿度）を実際に足した PR では、既存のファイルの変更が「追加1行×7」でした。内訳は、構成表の行と include、ビルド定義です
   - ただしそうなったのは P8 で構成表を「1行が1台」の表に直した後で、P3〜P7 の構成表では満たしていませんでした（[拡張性の実証](#拡張性の実証p8asht31-の追加)）
@@ -67,16 +67,18 @@ flowchart LR
 | [ADR](docs/adr/README.md) | 設計の決定の記録（0001〜0006） |
 | [品質ゲート](docs/quality.md) | 検査の一覧・抑止・エミュレーター・RAM・いまの数値 |
 | [未決の論点](docs/open-questions.md) | 判断した論点と決定（P8 の完了時に「未決」「仮実装」は0件） |
-| [Claude Code のプロンプト](docs/prompts/README.md) | フェーズ P1〜P9 の一覧とプロンプト |
+| [Claude Code のプロンプト](docs/prompts/README.md) | フェーズ P1〜P15 の一覧とプロンプト |
 
 ## 対応する共通仕様
 
-[iot-common-spec](https://github.com/io0323/iot-common-spec) **v0.2.6**（`external/iot-common-spec` に submodule で固定）。
+[iot-common-spec](https://github.com/io0323/iot-common-spec) **v0.2.7**（`external/iot-common-spec` に submodule で固定）。
 P1〜P8（v0.1.0）は1つ前の固定版で作り、P9 で v0.2.4 に上げました（[docs/open-questions.md](docs/open-questions.md) #12・#149）。v0.2.2〜v0.2.4 は作品02の電文と cmd の受け付けを変えないので、製品のコードは変えていません。
 
 v0.2.5 は、作品02の変更案（[docs/design/03-common-spec-cr-v0.2.5.md](docs/design/03-common-spec-cr-v0.2.5.md) の CR-1〜3）を採用した版です。P12 で v0.2.5 に上げ、パニックによる再起動（`ESP_RST_PANIC`）の reset_reason を `software` から、CPU のロックアップ（`ESP_RST_CPU_LOCKUP`）を `unknown` から、どちらも `watchdog` に変えました（共通仕様 #51、[docs/open-questions.md](docs/open-questions.md) #7・#153）。BOOT の `platform_reason`（#52）は今の電文のまま仕様に入りました。SHT31 の2チャネル（#53）に合わせて、ホスト版の模擬機器にも SHT31 を足しました（#152）。
 
 v0.2.6 は、結合テストで見つかった UART の空白（作品01・03）を埋め、起動時の BOOT の順序（MQTT で直接送るデバイスは、起動ごとに1回、自分の state（online）のあとに送る。#58）を明記した版です。P14 で v0.2.6 に上げました。作品02はもともと state（online）→ BOOT の順で送っているので、製品のコードは変えていません。契約テストに新しく掛かる `boot_after_online` も合格しています（[docs/open-questions.md](docs/open-questions.md) #154）。
+
+v0.2.7 は、結合テストで見つかった指令の期限の決まりを入れた版です。作品03 は MQTT のデバイスへの cmd に `expires_at`（最初の送信＋10秒）を付け、デバイスは `expires_at` を過ぎて届いた cmd を `rejected`（`expired`）で弾いて実行しません（共通仕様 #60）。cmd を受けるデバイスは、時刻を同期してから MQTT に接続します（#61）。作品02はどちらももともと守っているので（[docs/open-questions.md](docs/open-questions.md) #64・#67）、P15 で製品のコードを変えずに v0.2.7 に上げました。契約テストに新しく掛かる `expired_cmd` も合格しています（#155）。
 
 次の版に上げる手順（`<新しい版>` はタグの名前）：
 
@@ -90,7 +92,7 @@ v0.2.6 は、結合テストで見つかった UART の空白（作品01・03）
 
 | 依存 | 版 | 取り込み方 | 用途 |
 |---|---|---|---|
-| iot-common-spec | v0.2.6（fdd582f） | git submodule | Schema・サンプル・プロファイル・Mosquitto の設定・契約テストキット |
+| iot-common-spec | v0.2.7（eec70c2） | git submodule | Schema・サンプル・プロファイル・Mosquitto の設定・契約テストキット |
 | Eclipse Paho MQTT C | v1.3.16 | FetchContent | ホスト版の MQTT クライアント（MQTTAsync、TLS なし、静的ライブラリ） |
 | ESP-IDF | v5.5.6（esp-mqtt 0e9ec171） | Docker イメージ `espressif/idf:v5.5.6` | ターゲット版（ESP32-S3）のビルド |
 | jsmn | 25647e692c7906b96ffd2b05ca54c097948e879c | FetchContent | cmd の JSON の字句解析（ヒープを使わない） |
@@ -113,7 +115,7 @@ ctest --preset host-debug --output-on-failure
 external/iot-common-spec/deploy/mosquitto/gen_passwd.sh
 docker compose -f external/iot-common-spec/docker-compose.yml up -d mosquitto
 
-uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.6"
+uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.7"
 IOTSPEC_MQTT_PASSWORD=iotspec-dev \
   iotspec-contract --role mcu-cpp-01 --target-cmd "./build/host/mcu_cpp_01 --log contract-log.jsonl" --junit contract.xml
 ```
@@ -371,6 +373,7 @@ tools/          品質のイメージ（docker/quality.Dockerfile）・quality.s
 | P11 | 共通仕様 v0.2.5 の変更案を書く（書類だけ） | 完了（PR #14） |
 | P12 | 共通仕様 v0.2.5 への追随（パニックを watchdog に） | 完了（PR #15） |
 | P13 | 基本設計書の写しを v0.2.5 の版に差し替える（書類だけ） | 完了（PR #16） |
-| P14 | 共通仕様 v0.2.6 への追随（製品のコードは変えない） | PR 作成済み |
+| P14 | 共通仕様 v0.2.6 への追随（製品のコードは変えない） | 完了（PR #17） |
+| P15 | 共通仕様 v0.2.7 への追随（製品のコードは変えない） | PR 作成済み |
 
 フェーズごとの目的と結果は [docs/prompts/README.md](docs/prompts/README.md) にあります。
