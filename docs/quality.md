@@ -6,7 +6,7 @@
 
 | 検査 | 何を確かめるか | 合格条件 | ローカルでの動かし方 | CI のジョブ |
 |---|---|---|---|---|
-| ビルド（host-debug） | ASan・UBSan 付きのビルドと全テスト、契約テスト、ブローカーの停止・再開 | 警告ゼロ、CTest 全件合格、契約テスト 10 件（既定・fakehw）、broker_restart.py 合格、ASan・UBSan の指摘ゼロ | `cmake --preset host-debug && cmake --build --preset host-debug && ctest --preset host-debug` | host |
+| ビルド（host-debug） | ASan・UBSan 付きのビルドと全テスト、契約テスト、ブローカーの停止・再開 | 警告ゼロ、CTest 全件合格、契約テスト 11 件（既定・fakehw）、broker_restart.py 合格、ASan・UBSan の指摘ゼロ | `cmake --preset host-debug && cmake --build --preset host-debug && ctest --preset host-debug` | host |
 | 最適化ビルド（host-release） | `-O2` でだけ出る警告と、最適化で変わる振る舞い | 警告ゼロ、CTest 全件合格 | `cmake --preset host-release && cmake --build --preset host-release && ctest --preset host-release` | release |
 | ThreadSanitizer（host-tsan） | Paho のスレッドとメインのスレッドの間のデータ競合（PahoMqttLink のトークン表など）。Paho の中だけの 2 件は抑止する（#89・#93） | CTest・契約テスト（既定）・broker_restart.py が合格し、TSan の指摘ゼロ | `cmake --preset host-tsan && cmake --build --preset host-tsan` の後、`TSAN_OPTIONS="suppressions=$PWD/tools/tsan.supp" ctest --preset host-tsan`。契約テストと broker_restart.py は `./build/host-tsan/mcu_cpp_01` を渡す | tsan |
 | カバレッジ（NFR-07） | GCC の gcov と gcovr で、行・分岐のカバレッジ | `src/domain`・`src/app` の行カバレッジが層ごとに 80% 以上（#79・#88）。分岐と `src/infra`・`src/drivers`（fake を除く）は報告だけ | `tools/quality.sh coverage`（HTML は `build/quality/coverage/index.html`） | quality |
@@ -109,7 +109,7 @@ docker run --rm -v "$PWD":/project -w /project/firmware espressif/idf:v5.5.6 \
 # QEMU（Docker の espressif/idf:v5.5.6 の中で動かす。Mac と CI で同じ）
 tools/qemu.sh test                 # 構成 qemu：起動・4つのタスク・BOOT（power_on）・stats・スタックの残り
 docker compose -f external/iot-common-spec/docker-compose.yml up -d mosquitto
-tools/qemu.sh contract             # 構成 qemu-fakehw：ファームウェアに契約テスト（--role mcu-cpp-01、10件）
+tools/qemu.sh contract             # 構成 qemu-fakehw：ファームウェアに契約テスト（--role mcu-cpp-01、11件）
 tools/qemu.sh soak 30              # 構成 qemu-fakehw：Mosquitto につないで30分。NFR-03（5分後と終わりのヒープの最低残量）
 
 # Wokwi（wokwi-cli v0.29.1。トークンは環境変数 WOKWI_CLI_TOKEN か ~/.config/wokwi/token）
@@ -134,7 +134,7 @@ MQTT のパスワードは、ビルドのディレクトリ（`build/`。コミ�
 | 起動・4つのタスク・BOOT（power_on） | ○ | ○ | 両方の試験で確かめた |
 | タスクウォッチドッグからの再起動（BOOT が watchdog） | ×（働かない。#131） | ○ | QEMU：資料は「Timer Group watchdog timers are emulated」とするが、ESP-IDF v5.5.6 同梱の QEMU（esp_develop_9.2.2_20260417）では段階の割り込みもリセットも起きなかった（#131） |
 | Wi-Fi | × | ○（Wokwi-GUEST） | QEMU：esp-toolchain-docs の `qemu/esp32s3/README.md` の対応する周辺の一覧に Wi-Fi がない。Wokwi：docs.wokwi.com/guides/esp32-wifi「virtual WiFi access point called Wokwi-GUEST. It is an open access point」（チャネル 6） |
-| MQTT（ACL・パスワード付きの Mosquitto）と契約テスト | ○（OpenCores Ethernet。10件合格） | × | QEMU：同 README の一覧に「OpenCores Ethernet MAC」。`idf.py qemu` も `-nic user,model=open_eth` を付ける。Wokwi：ローカルにつなぐ Private Gateway（`host.wokwi.internal`）は「only available for paying users」（同 esp32-wifi）で、wokwi-cli・CI で使えるかは資料に書かれていない。公開のブローカーは使わない（#122） |
+| MQTT（ACL・パスワード付きの Mosquitto）と契約テスト | ○（OpenCores Ethernet。11件合格） | × | QEMU：同 README の一覧に「OpenCores Ethernet MAC」。`idf.py qemu` も `-nic user,model=open_eth` を付ける。Wokwi：ローカルにつなぐ Private Gateway（`host.wokwi.internal`）は「only available for paying users」（同 esp32-wifi）で、wokwi-cli・CI で使えるかは資料に書かれていない。公開のブローカーは使わない（#122） |
 | I2C の機器（BME280・BH1750・SHT31・SSD1306） | ×（フェイクに替えて確かめる。#132） | ○（BME280・BH1750・SHT31 はカスタムチップ、SSD1306 は部品） | QEMU：同 README の一覧に I2C がない。Wokwi：部品の一覧に BME280・BH1750・SHT31 がない。チップは Custom Chips API（`wokwi-api.h`）でデータシートのレジスタや命令だけを再現する。BME280・BH1750 の値は P3 のフェイクと同じ（#127）。SHT31 は下の「Wokwi の SHT31」（#151） |
 | ADC（土壌水分） | ×（起動時に止まるので使わない。#129） | ○（ポテンショメーター） | QEMU：同 README の一覧に ADC がない。esp_adc の起動時の校正が終わらない（#129） |
 | PWM（LEDC）・GPIO の出力 | × | △（LED・リレーをつなぐが、シナリオでは確かめない） | QEMU：同 README の一覧に LEDC・GPIO がない |

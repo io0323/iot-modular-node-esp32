@@ -8,7 +8,7 @@ P1〜P8（開発段階。実機を使わない）は終わりました。この�
 
 ## 正とする書類（上が優先）
 
-1. `external/iot-common-spec`（submodule。v0.2.6 に固定）の `docs/spec.md`・`schemas/`・`profiles/mcu-cpp-01.yaml`・`docs/contract-tests.md`。Schema と本文が食い違えば Schema が正
+1. `external/iot-common-spec`（submodule。v0.2.7 に固定）の `docs/spec.md`・`schemas/`・`profiles/mcu-cpp-01.yaml`・`docs/contract-tests.md`。Schema と本文が食い違えば Schema が正
 2. `docs/open-questions.md` で「決定」になった項目
 3. `docs/design/02-detailed-design.md`（詳細設計書。コードから書いたもの）と `docs/adr/`
 4. `docs/design/01-requirements-basic-design.md`（要件定義・基本設計。Claude Docs からの写し）
@@ -64,7 +64,7 @@ ctest --preset host-debug --output-on-failure
 # 契約テスト（Mosquitto は ACL・パスワード付き。passwd は submodule の中にできるがコミットしない）
 external/iot-common-spec/deploy/mosquitto/gen_passwd.sh
 docker compose -f external/iot-common-spec/docker-compose.yml up -d mosquitto
-uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.6"
+uv tool install "iotspec @ git+https://github.com/io0323/iot-common-spec@v0.2.7"
 iotspec-contract --role mcu-cpp-01 --target-cmd "./build/host/mcu_cpp_01 --log contract-log.jsonl" --junit contract.xml
 iotspec-contract --role mcu-cpp-01 --target-cmd "./build/host/mcu_cpp_01 --devices fakehw --log contract-fakehw-log.jsonl" --junit contract-fakehw.xml
 uv run tests/system/boot_schema.py            # CTest の後。BOOT を共通仕様の Schema で検査
